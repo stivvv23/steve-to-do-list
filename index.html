@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>To do list </title><style>
+*{box-sizing:border-box}
+
+body{
+font-family:Arial, Helvetica, sans-serif;
+margin:0;
+min-height:100vh;
+background:linear-gradient(135deg,#0f172a,#1e293b);
+display:flex;
+justify-content:center;
+align-items:center;
+color:white;
+}
+
+.container{
+width:420px;
+background:#1e293b;
+padding:25px;
+border-radius:16px;
+box-shadow:0 15px 35px rgba(0,0,0,0.4);
+}
+
+h1{
+text-align:center;
+margin-top:0;
+}
+
+.inputs{
+display:flex;
+flex-direction:column;
+gap:8px;
+margin-bottom:15px;
+}
+
+input,select,textarea{
+padding:10px;
+border-radius:8px;
+border:none;
+outline:none;
+font-family:inherit;
+}
+
+textarea{
+resize:none;
+}
+
+button{
+padding:10px;
+border:none;
+border-radius:8px;
+cursor:pointer;
+font-weight:bold;
+}
+
+.add-btn{
+background:#22c55e;
+color:white;
+}
+
+.stats{
+margin:10px 0;
+font-size:14px;
+opacity:0.9;
+}
+
+.progress{
+height:8px;
+background:#334155;
+border-radius:20px;
+overflow:hidden;
+margin-bottom:15px;
+}
+
+.progress-bar{
+height:100%;
+background:#22c55e;
+width:0%;
+transition:0.3s;
+}
+
+.task{
+background:#334155;
+padding:12px;
+border-radius:10px;
+margin-top:10px;
+display:flex;
+flex-direction:column;
+gap:6px;
+}
+
+.task-top{
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+
+.task-title{
+cursor:pointer;
+font-weight:bold;
+}
+
+.done{
+text-decoration:line-through;
+opacity:0.6;
+}
+
+.meta{
+font-size:12px;
+opacity:0.85;
+}
+
+.detail{
+font-size:13px;
+white-space:pre-line;
+}
+
+.priority-high{color:#ef4444}
+.priority-medium{color:#f59e0b}
+.priority-low{color:#22c55e}
+
+.delete{
+background:#ef4444;
+color:white;
+padding:4px 8px;
+font-size:12px;
+}
+
+.empty{
+text-align:center;
+opacity:0.6;
+margin-top:10px;
+}
+</style></head><body><div class="container">
+<h1>📚 Vann's To do list</h1><div class="inputs">
+
+<input id="taskInput" placeholder="Nama tugas...">
+
+<textarea id="taskDetail" rows="4" placeholder="Detail tugas..."></textarea>
+
+<input type="date" id="deadline">
+
+<select id="priority">
+<option value="low">Prioritas Rendah</option>
+<option value="medium">Prioritas Sedang</option>
+<option value="high">Prioritas Tinggi</option>
+</select>
+
+<button class="add-btn" onclick="addTask()">Tambah Tugas</button>
+
+
+
+
+</div><div class="stats" id="stats"></div><div class="progress">
+<div class="progress-bar" id="progressBar"></div>
+</div><div id="taskList"></div><p id="emptyMsg" class="empty">Belum ada tugas</p>
+</div><script>
+let tasks = JSON.parse(localStorage.getItem("tasks_v3")) || [];
+
+function save(){
+localStorage.setItem("tasks_v3",JSON.stringify(tasks));
+}
+
+function render(){
+const list=document.getElementById("taskList");
+const empty=document.getElementById("emptyMsg");
+const stats=document.getElementById("stats");
+const bar=document.getElementById("progressBar");
+
+list.innerHTML="";
+
+if(tasks.length===0){
+empty.style.display="block";
+}else{
+empty.style.display="none";
+}
+
+let doneCount=tasks.filter(t=>t.done).length;
+
+stats.textContent=`Selesai ${doneCount} dari ${tasks.length} tugas`;
+
+let percent=tasks.length? (doneCount/tasks.length)*100:0;
+bar.style.width=percent+"%";
+
+
+tasks.forEach((task,index)=>{
+
+const card=document.createElement("div");
+card.className="task";
+
+const top=document.createElement("div");
+top.className="task-top";
+
+const title=document.createElement("span");
+title.textContent=task.text;
+title.className="task-title";
+
+if(task.done) title.classList.add("done");
+
+title.onclick=()=>toggleTask(index);
+
+const del=document.createElement("button");
+del.textContent="Hapus";
+del.className="delete";
+del.onclick=()=>deleteTask(index);
+
+const detail=document.createElement("div");
+detail.className="detail";
+detail.textContent=task.detail || "";
+
+const meta=document.createElement("div");
+meta.className="meta";
+
+let priorityClass="priority-"+task.priority;
+
+meta.innerHTML=`Deadline: ${task.deadline || "-"} | <span class="${priorityClass}">Prioritas ${task.priority}</span>`;
+
+top.appendChild(title);
+top.appendChild(del);
+
+card.appendChild(top);
+
+if(task.detail){
+card.appendChild(detail);
+}
+
+card.appendChild(meta);
+
+list.appendChild(card);
+
+});
+}
+
+function addTask(){
+const text=document.getElementById("taskInput").value;
+const detail=document.getElementById("taskDetail").value;
+const deadline=document.getElementById("deadline").value;
+const priority=document.getElementById("priority").value;
+
+if(text.trim()==="") return;
+
+tasks.push({
+text,
+detail,
+deadline,
+priority,
+done:false
+});
+
+
+document.getElementById("taskInput").value="";
+document.getElementById("taskDetail").value="";
+document.getElementById("deadline").value="";
+
+save();
+render();
+}
+
+function toggleTask(i){
+tasks[i].done=!tasks[i].done;
+save();
+render();
+}
+
+function deleteTask(i){
+tasks.splice(i,1);
+save();
+render();
+}
+
+render();
+</script></body>
+</html>
